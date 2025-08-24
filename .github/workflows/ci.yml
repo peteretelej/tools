@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ master ]
+  push:
+    branches: [ master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: [ '1.23', '1.25' ]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: ${{ matrix.go-version }}
+    
+    - name: Cache Go modules
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cache/go-build
+          ~/go/pkg/mod
+        key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+        restore-keys: |
+          ${{ runner.os }}-go-
+    
+    - name: Install dependencies
+      run: go mod download
+    
+    - name: Vet
+      run: go vet ./...
+    
+    - name: Test
+      run: go test -v ./...
+    
+    - name: Build all tools
+      run: go build ./...
+    
+    - name: Verify all binaries exist
+      run: |
+        for dir in */; do
+          if [[ -f "$dir/main.go" && -f "$dir/go.mod" ]]; then
+            tool_name=$(basename "$dir")
+            if [[ ! -f "$tool_name" ]]; then
+              echo "Binary $tool_name not found"
+              exit 1
+            fi
+            echo "✓ $tool_name binary created"
+          fi
+        done
