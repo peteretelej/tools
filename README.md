@@ -29,6 +29,7 @@ chmod +x slack
 ```
 
 - See usage for each binary in their respective folders
+- All tools support `--env-file` to load environment variables from custom files (defaults to `.env`)
 
 ## Building from source
 

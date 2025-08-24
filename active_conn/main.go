@@ -18,11 +18,12 @@ var db *sql.DB
 func main() {
 	var (
 		interval = flag.Duration("interval", time.Second*5, "Interval between active connections checks")
+		envFile  = flag.String("env-file", ".env", "Environment file to load")
 	)
 	flag.Parse()
 	log.SetPrefix("[active_conn] ")
-	if _, err := os.Stat(".env"); err == nil {
-		if err := env.Load(".env"); err != nil {
+	if _, err := os.Stat(*envFile); err == nil {
+		if err := env.Load(*envFile); err != nil {
 			log.Fatal("Error loading .env file:", err)
 		}
 	}

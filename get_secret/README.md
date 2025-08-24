@@ -53,6 +53,7 @@ url= https://mysystem.example.com
 ```
 
 Get all Secret values in a single line (no newline spacing)
+
 ```
 AWS_REGION=us-west-2
 get_secret --all -n mysystem/prod
@@ -62,11 +63,10 @@ key=My_Awsome_key url=https://mysystem.example.com
 ```
 
 That's useful if you want to export the secrets
+
 ```
 export $(get_secret --all -n mysystem/uat)
 ```
-
-
 
 ## Syntax
 
@@ -85,6 +85,12 @@ Fetching all values for a secret:
 ```
 export AWS_REGION=us-east-1
 get_secret mysecret/a_key
+```
+
+- Create a `.env` file (loaded automatically) or use `--env-file` for custom files:
+
+```
+get_secret --env-file custom.env mysecret/a_key
 ```
 
 - You can print the secret without newline spacing (trim newline) by passing `-n` switch

@@ -6,14 +6,23 @@ import (
 	"log"
 	"os"
 	"time"
+
+	"github.com/peteretelej/tools/internal/env"
 )
 
 func main() {
 	var (
 		logFile = flag.String("logfile", "log.log", "log file to write")
 		timeout = flag.Duration("timeout", time.Hour, "timeout after which daemon stops")
+		envFile = flag.String("env-file", ".env", "Environment file to load")
 	)
 	flag.Parse()
+
+	if _, err := os.Stat(*envFile); err == nil {
+		if err := env.Load(*envFile); err != nil {
+			log.Fatal("Error loading .env file:", err)
+		}
+	}
 
 	f, err := os.OpenFile(*logFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {

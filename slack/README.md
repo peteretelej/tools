@@ -1,6 +1,6 @@
 # slack
 
-Sends slack notifications. 
+Sends slack notifications.
 
 ## Basic Usage
 
@@ -9,6 +9,8 @@ Export the slack webhook url
 ```
 export SLACK_WEBHOOK=https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXXXXXXXXXXXXX
 ```
+
+Alternatively, create a `.env` file (loaded automatically) or use `--env-file` for custom files: `slack --env-file custom.env --message="hello"`
 
 Submit a normal message
 
@@ -33,6 +35,7 @@ You can also alert `@here` on messages by passing `--alert`
 ```
 slack --error --alert --message="Something went wrong!"
 ```
+
 - This slack message will `cc @here`
 
 Message with a Field
@@ -55,10 +58,16 @@ Optionally: specify webhook directly on command
 slack --webhook="https://hooks.slack.com/services/T00000000/B00000000/XXXXXXXXXXXXX" --message="Something went wrong!"
 ```
 
+Use custom environment file:
+
+```
+slack --env-file custom.env --message="Something went wrong!"
+```
 
 ### Tip
 
 You can also pass arguments like this:
+
 ```
 slack -message "Hello World!" -error -alert
 ```

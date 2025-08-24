@@ -12,6 +12,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
+	"github.com/peteretelej/tools/internal/env"
 )
 
 // SecretKeySeparator is the separator for secret name and key
@@ -22,14 +23,21 @@ var awsRegion = "us-west-2" // default aws region
 func main() {
 
 	var (
-		region = flag.String("region", "", "AWS Region to use")
-		n      = flag.Bool("n", false, "No newlines when printing secret")
-		all    = flag.Bool("all", false, "Returns a list of all values for a given secret name")
+		region  = flag.String("region", "", "AWS Region to use")
+		n       = flag.Bool("n", false, "No newlines when printing secret")
+		all     = flag.Bool("all", false, "Returns a list of all values for a given secret name")
+		envFile = flag.String("env-file", ".env", "Environment file to load")
 	)
 	flag.Parse()
 
 	log.SetPrefix("[get_secret] ")
 	log.SetFlags(0)
+
+	if _, err := os.Stat(*envFile); err == nil {
+		if err := env.Load(*envFile); err != nil {
+			log.Fatal("Error loading .env file:", err)
+		}
+	}
 
 	if len(os.Args) < 2 {
 		log.Fatal("invalid arguments, kindly pass the secret & key as a single parameter")

@@ -6,6 +6,8 @@ import (
 	"log"
 	"log/syslog"
 	"os"
+
+	"github.com/peteretelej/tools/internal/env"
 )
 
 var (
@@ -16,6 +18,7 @@ var (
 	// optional
 	addr    = flag.String("addr", "", "The Papertrail address")
 	appname = flag.String("appname", "", "Your application name")
+	envFile = flag.String("env-file", ".env", "Environment file to load")
 )
 
 // Papertrail configs
@@ -27,6 +30,13 @@ var (
 func main() {
 	flag.Parse()
 	log.SetPrefix("[Paperlog] ")
+
+	if _, err := os.Stat(*envFile); err == nil {
+		if err := env.Load(*envFile); err != nil {
+			log.Fatal("Error loading .env file:", err)
+		}
+	}
+
 	if Addr == "" {
 		Addr = *addr
 	}

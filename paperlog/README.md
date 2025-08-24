@@ -14,6 +14,8 @@ export PAPERLOG_ADDR=logsN.papertrailapp.com:XXXXX
 export PAPERLOG_APPNAME=myapp
 ```
 
+Alternatively, create a `.env` file (loaded automatically) or use `--env-file` for custom files: `paperlog --env-file custom.env --message="hello"`
+
 Submit a normal log (INFO)
 
 ```
@@ -38,4 +40,10 @@ The papertrail configs can also be specified as part of the CLI
 
 ```
 paperlog --addr="logsN.papertrailapp.com:XXXXX" --appname="myapp" --message="hello"
+```
+
+Use custom environment file:
+
+```
+paperlog --env-file custom.env --message="hello"
 ```

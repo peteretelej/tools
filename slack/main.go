@@ -12,6 +12,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/peteretelej/tools/internal/env"
 )
 
 var (
@@ -24,6 +26,7 @@ var (
 
 	// optional
 	webhook = flag.String("webhook", "", "Slack Webhook")
+	envFile = flag.String("env-file", ".env", "Environment file to load")
 )
 
 // Webhook is the Slack webhook to use
@@ -34,6 +37,12 @@ var (
 func main() {
 	flag.Parse()
 	log.SetPrefix("[Slack] ")
+
+	if _, err := os.Stat(*envFile); err == nil {
+		if err := env.Load(*envFile); err != nil {
+			log.Fatal("Error loading .env file:", err)
+		}
+	}
 
 	if Webhook == "" {
 		Webhook = *webhook
