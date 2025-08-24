@@ -1,0 +1,112 @@
+version: 2
+
+project_name: tools
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: paperlog
+    main: ./paperlog
+    binary: paperlog
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    env:
+      - CGO_ENABLED=0
+
+  - id: slack
+    main: ./slack
+    binary: slack
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    env:
+      - CGO_ENABLED=0
+
+  - id: get_secret
+    main: ./get_secret
+    binary: get_secret
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    env:
+      - CGO_ENABLED=0
+
+  - id: dumb_daemon
+    main: ./dumb_daemon
+    binary: dumb_daemon
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    env:
+      - CGO_ENABLED=0
+
+  - id: active_conn
+    main: ./active_conn
+    binary: active_conn
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    env:
+      - CGO_ENABLED=0
+
+archives:
+  - name_template: "tools_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+      - scripts/extract-tool.sh
+
+dockers:
+  - image_templates:
+      - "ghcr.io/{{ .Env.GITHUB_REPOSITORY_OWNER | default \"peteretelej\" }}/tools:latest"
+      - "ghcr.io/{{ .Env.GITHUB_REPOSITORY_OWNER | default \"peteretelej\" }}/tools:{{ .Tag }}"
+    dockerfile: Dockerfile
+    build_flag_templates:
+      - "--platform=linux/amd64"
+      - "--label=org.opencontainers.image.created={{.Date}}"
+      - "--label=org.opencontainers.image.title={{.ProjectName}}"
+      - "--label=org.opencontainers.image.revision={{.FullCommit}}"
+      - "--label=org.opencontainers.image.version={{.Version}}"
+    extra_files:
+      - docker-entrypoint.sh
+
+release:
+  github:
+    owner: peteretelej
+    name: tools
+
+checksum:
+  name_template: 'checksums.txt'
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'

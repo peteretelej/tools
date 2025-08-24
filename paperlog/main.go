@@ -2,9 +2,7 @@ package main
 
 import (
 	"flag"
-	"fmt"
 	"log"
-	"log/syslog"
 	"os"
 
 	"github.com/peteretelej/tools/internal/env"
@@ -55,27 +53,11 @@ func main() {
 }
 
 func run(message string) error {
-	w, err := syslog.Dial("udp", Addr, syslog.LOG_EMERG|syslog.LOG_KERN, AppName)
+	w, err := dialSyslog(Addr, AppName)
 	if err != nil {
-		return fmt.Errorf("failed to dial syslog: %s", Addr)
+		return err
 	}
+	defer w.Close()
 
-	switch {
-	case *isError:
-		err = w.Err(message)
-	case *isWarning:
-		err = w.Warning(message)
-	default:
-		err = w.Info(message)
-	}
-
-	if errC := w.Close(); errC != nil {
-		log.Printf("failed to close syslog connection: %v", errC)
-	}
-
-	if err != nil {
-		return fmt.Errorf("Failed to write message to Papertrail: %v", err)
-	}
-
-	return nil
+	return logMessage(w, message)
 }
