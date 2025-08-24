@@ -6,7 +6,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -139,7 +139,7 @@ func slack(message string) error {
 	if resp.StatusCode == http.StatusOK {
 		return nil
 	}
-	dat, err := ioutil.ReadAll(resp.Body)
+	dat, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return fmt.Errorf("unable to read slack response: %v", err)
 	}

@@ -1,0 +1,10 @@
+go 1.25
+
+use (
+	.
+	./active_conn
+	./dumb_daemon
+	./get_secret
+	./paperlog
+	./slack
+)

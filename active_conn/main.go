@@ -10,7 +10,7 @@ import (
 	"time"
 
 	_ "github.com/go-sql-driver/mysql"
-	"github.com/joho/godotenv"
+	"github.com/peteretelej/tools/internal/env"
 )
 
 var db *sql.DB
@@ -22,9 +22,8 @@ func main() {
 	flag.Parse()
 	log.SetPrefix("[active_conn] ")
 	if _, err := os.Stat(".env"); err == nil {
-		err := godotenv.Load()
-		if err != nil {
-			log.Fatal("Error loading .env file")
+		if err := env.Load(".env"); err != nil {
+			log.Fatal("Error loading .env file:", err)
 		}
 	}
 	c := make(chan os.Signal, 1)

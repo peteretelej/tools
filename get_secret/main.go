@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -9,9 +10,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/secretsmanager"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/secretsmanager"
 )
 
 // SecretKeySeparator is the separator for secret name and key
@@ -149,16 +149,19 @@ func parseRegion(region string) {
 }
 
 func getSecretValues(name string) (map[string]interface{}, error) {
-	sess := session.Must(session.NewSession(&aws.Config{
-		Region: aws.String(awsRegion),
-	}))
-
-	svc := secretsmanager.New(sess)
-	input := &secretsmanager.GetSecretValueInput{
-		SecretId: aws.String(name),
+	cfg, err := config.LoadDefaultConfig(context.TODO(),
+		config.WithRegion(awsRegion),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("unable to load AWS config: %v", err)
 	}
 
-	secret, err := svc.GetSecretValue(input)
+	svc := secretsmanager.NewFromConfig(cfg)
+	input := &secretsmanager.GetSecretValueInput{
+		SecretId: &name,
+	}
+
+	secret, err := svc.GetSecretValue(context.TODO(), input)
 	if err != nil {
 		return nil, err
 	}
